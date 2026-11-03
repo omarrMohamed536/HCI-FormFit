@@ -1,0 +1,35 @@
+{
+  "_note": "Replace the example addresses with each tester's phone Bluetooth address. Run: python bluetooth_service.py --list",
+  "users": {
+    "U001": {
+      "name": "mohammed ramadan",
+      "bt_addresses": ["A8:1A:F1:2C:33:CB"],
+      "lang": "en",
+      "level": "beginner",
+      "goal": "general",
+      "equipment": ["dumbbell"],
+      "limitations": [],
+      "voice": true
+    },
+    "U002": {
+      "name": "ibrahim",  
+      "bt_addresses": ["60:c7:be:dc:fd:02"],
+      "lang": "ar",
+      "level": "intermediate",
+      "goal": "strength",
+      "equipment": ["dumbbell"],
+      "limitations": ["knee"],
+      "voice": true
+    },
+    "U003": {
+      "name": "Youssef",
+      "bt_addresses": ["AA:BB:CC:DD:EE:03"],
+      "lang": "en",
+      "level": "advanced",
+      "goal": "hypertrophy",
+      "equipment": [],
+      "limitations": [],
+      "voice": false
+    }
+  }
+}

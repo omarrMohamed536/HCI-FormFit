@@ -1,0 +1,13 @@
+# Python
+venv/
+**/venv/
+__pycache__/
+*.pyc
+# private / temporary
+FormFit_Phase2/data/history.json
+FormFit_Phase2/screenshots/live_*.png
+tmp/
+*.zip
+~$*
+.vscode/
+.idea/

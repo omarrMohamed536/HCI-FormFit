@@ -1,0 +1,11 @@
+# Python 3.9 - 3.12 (mediapipe 0.10.14 keeps the mp.solutions API used in Lab 5)
+mediapipe==0.10.14
+opencv-python>=4.8
+dollarpy==0.1.1
+pygame>=2.5
+arabic-reshaper>=3.0      # Arabic text in the GUI (optional)
+python-bidi>=0.4          # Arabic text in the GUI (optional)
+pyttsx3>=2.90             # spoken cues (optional)
+bleak>=0.21               # Bluetooth LE scanning, installs easily on Windows
+# pybluez                 # classic discovery as in the lab; on Windows install with:
+#                         # pip install git+https://github.com/pybluez/pybluez.git

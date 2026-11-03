@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+data/history.json
+screenshots/live_*.png
+.vscode/
+.idea/

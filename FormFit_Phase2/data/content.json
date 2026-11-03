@@ -1,0 +1,112 @@
+{
+  "exercises": {
+    "goblet_squat": {
+      "name": {"en": "Goblet squat", "ar": "أسكوات الكأس "},
+      "equipment": "dumbbell",
+      "muscles": {"en": "Quads, glutes, core", "ar": "الفخذ الأمامي، الأرداف، الجذع"},
+      "knee_load": "high",
+      "view": {"en": "Face the camera", "ar": "قف مواجهاً للكاميرا"},
+      "rule": "squat",
+      "templates": ["squat_good", "squat_knees_in"],
+      "tips": {
+        "en": ["Hold DB-01 close to your chest", "Sit back and down between your heels", "Stand tall to finish each rep"],
+        "ar": ["امسك الدمبل قريباً من صدرك", "انزل للخلف بين كعبيك", "قف مستقيماً لإنهاء كل تكرار"]
+      }
+    },
+    "db_shoulder_press": {
+      "name": {"en": "Shoulder press", "ar": "ضغط الكتف"},
+      "equipment": "dumbbell",
+      "muscles": {"en": "Shoulders, triceps", "ar": "الأكتاف، الترايسبس"},
+      "knee_load": "none",
+      "view": {"en": "Face the camera", "ar": "قف مواجهاً للكاميرا"},
+      "rule": "press",
+      "templates": ["shoulder_press"],
+      "tips": {
+        "en": ["Start with the weights at shoulder height", "Press straight up, both arms together", "Lower with control"],
+        "ar": ["ابدأ والأوزان عند مستوى الكتف", "ادفع للأعلى بالذراعين معاً", "انزل ببطء وتحكم"]
+      }
+    },
+    "db_romanian_deadlift": {
+      "name": {"en": "Romanian deadlift", "ar": "الرفعة الرومانية"},
+      "equipment": "dumbbell",
+      "muscles": {"en": "Hamstrings, glutes, back", "ar": "الفخذ الخلفي، الأرداف، الظهر"},
+      "knee_load": "low",
+      "view": {"en": "Turn sideways to the camera", "ar": "قف بشكل جانبي للكاميرا"},
+      "rule": "hinge",
+      "templates": ["romanian_deadlift"],
+      "tips": {
+        "en": ["Soft knees, push your hips back", "Keep the weights close to your legs", "Squeeze glutes to stand up"],
+        "ar": ["ركبتان مرنتان وادفع الحوض للخلف", "أبقِ الأوزان قريبة من ساقيك", "شد الأرداف عند الصعود"]
+      }
+    },
+    "db_bicep_curl": {
+      "name": {"en": "Bicep curl", "ar": "تمرين البايسبس"},
+      "equipment": "dumbbell",
+      "muscles": {"en": "Biceps, forearms", "ar": "البايسبس، الساعد"},
+      "knee_load": "none",
+      "view": {"en": "Face the camera", "ar": "قف مواجهاً للكاميرا"},
+      "rule": "curl",
+      "templates": ["bicep_curl"],
+      "tips": {
+        "en": ["Elbows stay beside your body", "Full stretch at the bottom", "No swinging"],
+        "ar": ["أبقِ المرفقين بجانب جسمك", "مد الذراع بالكامل في الأسفل", "بدون تأرجح"]
+      }
+    },
+    "bodyweight_squat": {
+      "name": {"en": "Bodyweight squat", "ar": "سكوات بوزن الجسم"},
+      "equipment": "none",
+      "muscles": {"en": "Quads, glutes", "ar": "الفخذ الأمامي، الأرداف"},
+      "knee_load": "high",
+      "view": {"en": "Face the camera", "ar": "قف مواجهاً للكاميرا"},
+      "rule": "squat",
+      "templates": ["squat_good", "squat_knees_in"],
+      "tips": {
+        "en": ["Arms forward for balance", "Knees follow your toes", "Stand tall to finish"],
+        "ar": ["مد ذراعيك للأمام للتوازن", "الركبتان في اتجاه أصابع القدم", "قف مستقيماً للإنهاء"]
+      }
+    },
+    "box_squat": {
+      "name": {"en": "Chair box squat", "ar": "سكوات على كرسي"},
+      "equipment": "none",
+      "muscles": {"en": "Quads, glutes (knee friendly)", "ar": "الفخذ والأرداف (مناسب للركبة)"},
+      "knee_load": "low",
+      "view": {"en": "Face the camera, chair behind you", "ar": "واجه الكاميرا والكرسي خلفك"},
+      "rule": "box_squat",
+      "templates": ["squat_good", "squat_knees_in"],
+      "tips": {
+        "en": ["Lightly touch the chair, do not drop", "Shorter range protects the knee", "Stop if you feel knee pain"],
+        "ar": ["المس الكرسي بخفة دون الجلوس بقوة", "المدى الأقصر يحمي الركبة", "توقف إذا شعرت بألم في الركبة"]
+      }
+    }
+  },
+
+  "cues": {
+    "knees_in":   {"en": {"short": "Knees out", "detail": "Push your knees out over your toes"},
+                   "ar": {"short": "الركبتان للخارج", "detail": "ادفع ركبتيك للخارج فوق أصابع قدميك"}},
+    "torso_lean": {"en": {"short": "Chest up", "detail": "Lift your chest, keep your back tall"},
+                   "ar": {"short": "ارفع صدرك", "detail": "ارفع صدرك وحافظ على استقامة ظهرك"}},
+    "uneven_arms":{"en": {"short": "Press evenly", "detail": "Push both weights up at the same speed"},
+                   "ar": {"short": "ادفع بالتساوي", "detail": "ادفع الوزنين للأعلى بنفس السرعة"}},
+    "swing":      {"en": {"short": "No swing", "detail": "Keep elbows still beside your body"},
+                   "ar": {"short": "بدون تأرجح", "detail": "ثبّت المرفقين بجانب جسمك"}},
+    "wrong_move": {"en": {"short": "Check the movement", "detail": "That rep did not look like the selected exercise"},
+                   "ar": {"short": "راجع الحركة", "detail": "هذا التكرار لا يشبه التمرين المختار"}}
+  },
+
+  "ui": {
+    "welcome_title":   {"en": "Move with confidence.", "ar": "تحرك بثقة."},
+    "welcome_known":   {"en": "Welcome back, {name}", "ar": "أهلاً بعودتك يا {name}"},
+    "welcome_guest":   {"en": "Welcome, guest", "ar": "أهلاً بك"},
+    "good_form":       {"en": "Good form", "ar": "أداء ممتاز"},
+    "recovery":        {"en": "Step back into view", "ar": "ارجع إلى مجال الكاميرا"},
+    "paused":          {"en": "Session paused", "ar": "الجلسة متوقفة مؤقتاً"},
+    "rest":            {"en": "Rest and reset", "ar": "استرح واستعد"},
+    "done":            {"en": "Workout complete", "ar": "انتهى التمرين"}
+  },
+
+  "time_of_day": {
+    "morning":   {"en": "Morning session: start the first set slowly to warm up.", "ar": "جلسة صباحية: ابدأ المجموعة الأولى ببطء للإحماء."},
+    "afternoon": {"en": "Afternoon session: normal volume.", "ar": "جلسة بعد الظهر: حجم تمرين عادي."},
+    "evening":   {"en": "Evening session: keep rest periods a little longer.", "ar": "جلسة مسائية: اجعل فترات الراحة أطول قليلاً."}
+  }
+}
