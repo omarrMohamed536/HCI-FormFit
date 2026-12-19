@@ -10,6 +10,16 @@ Touchless workout coach for HCI CS484 (Fall 2026). Four programs talk over TCP s
 | Figma screens S01–S12 | `gui_client.py` | Lab 2 Figma / usability rules |
 | Context-based content | `context_engine.py`, `data/content.json` | Lecture 2 context awareness |
 
+## Quick start on Windows (double-click)
+
+| File | What it does |
+|---|---|
+| `install.bat` | creates `venv` and installs everything (first time only) |
+| `run_demo.bat` | demo with a simulated user, no camera or phone needed |
+| `run_real.bat` | webcam + Bluetooth, with the MediaPipe debug window |
+| `run_tests.bat` | self-test |
+| `bluetooth_list.bat` | list nearby Bluetooth devices to register phones |
+
 ## Setup (Windows, Python 3.10–3.12)
 
 ```
@@ -27,14 +37,12 @@ python run_all.py                  # webcam + real Bluetooth scan
 Or start each part in its own terminal: `hub_server.py`, `bluetooth_service.py`,
 `vision_service.py --show`, `gui_client.py`.
 
-## Register your phone (Bluetooth)
+## Bluetooth identification (Apple and Android)
 
-1. Turn Bluetooth on (and make the phone discoverable for classic scanning).
-2. `python bluetooth_service.py --list` and copy your address.
-3. Put it in `data/users.json` under your user's `bt_addresses`.
-
-Android/iOS may randomise BLE addresses; classic discovery with PyBluez or a
-fixed-address device (watch, earbuds) is more stable.
+Run `python bluetooth_service.py --check` first. It shows each device's address type.
+iPhone and most Android phones use changing addresses, so registering a phone's
+address is unreliable. Use the on-screen "Who is training?" picker (works everywhere),
+or register a fixed device such as earbuds or a BLE tag. Details: `docs/BLUETOOTH.md`.
 
 ## Record real DollarPy templates (replace the synthetic ones)
 
@@ -50,9 +58,14 @@ Then delete `templates/synthetic_*.json`.
 
 ## Gestures (hold 2 s, release before the next command)
 
-Open palm = start / back / pause · Thumbs-up = confirm · Swipe = browse ·
+Open palm = start / pause · Thumbs-up **or closed fist** = Enter/confirm ·
+**Open palm swiped down = Back** (S04, S05) · Swipe left/right = browse ·
 Crossed arms = finish (asks twice). Keyboard fallback in the GUI for testing:
-Enter, Esc, ←/→, X; C toggles the context strip.
+Enter, Esc, ←/→, X; C toggles the context strip; T cycles the colour theme
+(neutral / male / female).
+
+Themes are set per user with `"theme"` in `data/users.json` (`neutral` is the default).
+Full scenario as points: `docs/SCENARIO_POINTS.md`. Task split: `docs/TEAM_TASKS.md`.
 
 ## Screenshots
 

@@ -26,6 +26,10 @@ ACTIVE_GESTURES = {
 }
 
 
+# screens where "Back" (open palm moved down, or open palm held 2 s) goes one step back
+BACK_SCREENS = ("S04", "S05")
+
+
 class HoldTracker:
     """A command fires once after being held; the user must release before the next."""
 
@@ -164,6 +168,8 @@ class Session:
         self.landmarks = msg.get("landmarks")
         self.fps = msg.get("fps", 0.0)
         g = msg.get("gesture")
+        if g == "fist":                         # closed fist = Enter (same as thumbs-up)
+            g = "thumbs_up"
         if msg.get("crossed"):
             g = "crossed"
         self.gesture = g
@@ -194,6 +200,10 @@ class Session:
     def on_command(self, cmd, now=None):
         """cmd: palm | thumbs_up | crossed | swipe_left | swipe_right"""
         now = self.clock() if now is None else now
+        if cmd == "swipe_down":                 # open palm moved down = Back
+            if self.screen not in BACK_SCREENS:
+                return False
+            cmd = "palm"
         allowed = self.allowed()
         base = "swipe" if cmd.startswith("swipe") else cmd
         if base not in allowed:

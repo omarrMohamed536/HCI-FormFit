@@ -21,6 +21,7 @@ from config import DATA_DIR
 GUEST = {
     "id": None, "name": "Guest", "lang": "en", "level": "beginner",
     "goal": "general", "equipment": [], "limitations": [], "voice": True,
+    "theme": "neutral",          # neutral | male | female (colour accent only, user's choice)
 }
 
 REPS_BY_LEVEL = {"beginner": 8, "intermediate": 10, "advanced": 12}
@@ -124,7 +125,8 @@ class ContextEngine:
         fired = [f"identity={'Bluetooth ' + p['name'] if p['id'] else 'guest (no known device)'}"
                  f" lang={lang} level={p['level']} goal={p['goal']}"]
         c = {"lang": lang, "user": {"id": p["id"], "name": p["name"], "level": p["level"],
-                                    "goal": p["goal"], "voice": p["voice"]}}
+                                    "goal": p["goal"], "voice": p["voice"],
+                                    "theme": p.get("theme", "neutral")}}
         c["greeting"] = (self.t("welcome_known", lang, name=p["name"]) if p["id"]
                          else self.t("welcome_guest", lang))
         c["title"] = self.t("welcome_title", lang)

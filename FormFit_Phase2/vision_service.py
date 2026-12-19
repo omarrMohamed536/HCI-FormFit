@@ -22,7 +22,7 @@ import mediapipe as mp
 from config import CAMERA_INDEX, POSE_SEND_HZ, FRAME_SEND_HZ, FRAME_WIDTH, HUB_HOST, HUB_PORT
 from protocol import connect
 from exercise_rules import RepCounter, body_visible
-from gestures import classify_hand, crossed_arms, hand_raised, SwipeDetector
+from gestures import classify_hand, crossed_arms, hand_raised, SwipeDetector, SwipeDownDetector
 from dollar_classifier import MovementClassifier, LABEL_TO_RULE, LABEL_CUE
 
 mp_holistic = mp.solutions.holistic
@@ -64,6 +64,7 @@ class VisionService:
         self.classifier = MovementClassifier()
         print("[vision] DollarPy templates:", self.classifier.labels or "none (run record_templates.py)")
         self.swipe = SwipeDetector()
+        self.swipe_down = SwipeDownDetector()
         threading.Thread(target=self.listen, daemon=True).start()
 
     def listen(self):
@@ -121,6 +122,8 @@ class VisionService:
                 swipe = None
                 if mode == "nav":
                     swipe = self.swipe.update(wrist, gesture == "palm", now)
+                    if not swipe:                         # left/right first, then down (= Back)
+                        swipe = self.swipe_down.update(wrist, gesture == "palm", now)
                 crossed = crossed_arms(lm) if mode == "nav" else False
                 if mode == "workout" and counter and lm and body_visible(lm):
                     rep = counter.update(lm)

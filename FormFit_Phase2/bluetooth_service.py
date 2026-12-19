@@ -56,6 +56,40 @@ def pick_backend(name):
                      " or run with --simulate <address>.")
 
 
+def address_kind(addr):
+    """Heuristic for BLE address type from the two top bits of the first byte.
+
+    Phones (iPhone and Android) use a *random private* address that changes every
+    ~15 min, so a registered address stops matching.  Fixed devices (earbuds,
+    trackers, beacons, laptops) keep the same address.  Windows does not report
+    the type, so this is a best guess and is labelled as such.
+    """
+    top = int(addr.split(":")[0], 16) >> 6
+    if top == 0b01:
+        return "changing (random private, likely a phone)"
+    return "fixed or static (stable)"
+
+
+def check_report(devices, engine):
+    """Lines for `--check`: every nearby device, its address kind, and registration status."""
+    lines, changing_registered = [], []
+    for d in devices:
+        uid = engine.user_for_address(d["addr"])
+        kind = address_kind(d["addr"])
+        lines.append(f"{d['addr']}  rssi={d['rssi']}  name={d['name'] or '-'}  "
+                     f"{kind}  registered={uid or '-'}")
+        if uid and kind.startswith("changing"):
+            changing_registered.append(uid)
+    if not devices:
+        lines.append("No Bluetooth devices seen. Check the adapter is on, the phone is "
+                     "close (under 2 m), and it is not in airplane mode.")
+    if changing_registered:
+        lines.append("WARNING: registered phone(s) use changing addresses " + ", ".join(sorted(set(changing_registered))) +
+                     ". Their registered MAC will not match after a while. Use the on-screen "
+                     "'Who is training?' picker or register a fixed device (earbuds/tracker).")
+    return lines
+
+
 def choose_user(devices, engine):
     """All registered users in range, strongest signal (closest) first.
 
@@ -81,6 +115,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--backend", default="auto", choices=["auto", "pybluez", "bleak"])
     ap.add_argument("--list", action="store_true", help="only list nearby devices")
+    ap.add_argument("--check", action="store_true",
+                    help="diagnose: list devices, address type (fixed vs changing), registration")
     ap.add_argument("--simulate", nargs="*", metavar="ADDR",
                     help="pretend these addresses are in range (cycles through them)")
     ap.add_argument("--seconds", type=int, default=BT_SCAN_SECONDS)
@@ -100,6 +136,18 @@ def main():
                     for i, ad in enumerate(addrs) if ad != "NONE"]
     else:
         backend, scan = pick_backend(a.backend)
+
+    if a.check:
+        print(f"Bluetooth check: backend={backend}, scanning {a.seconds}s ...")
+        try:
+            found = scan(a.seconds)
+        except Exception as exc:                        # adapter off, permission denied, ...
+            print("FAILED: scan error:", exc)
+            print("Turn Bluetooth on, allow apps to use Bluetooth (Windows Settings > Bluetooth), and retry.")
+            return
+        for line in check_report(found, engine):
+            print(line)
+        return
 
     if a.list:
         print(f"Scanning {a.seconds}s with {backend} ...")

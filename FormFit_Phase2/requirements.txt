@@ -1,5 +1,6 @@
-# Python 3.9 - 3.12 (mediapipe 0.10.14 keeps the mp.solutions API used in Lab 5)
-mediapipe==0.10.14
+# Python 3.9 - 3.12. mediapipe 0.10.21 keeps the mp.solutions API used in Lab 5
+# (0.10.14 is no longer on the package index; this version was tested with all tests passing)
+mediapipe==0.10.21
 opencv-python>=4.8
 dollarpy==0.1.1
 pygame>=2.5

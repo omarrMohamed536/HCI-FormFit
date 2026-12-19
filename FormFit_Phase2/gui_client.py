@@ -33,6 +33,21 @@ AMBER = (240, 192, 80)
 AMBER_D = (90, 70, 25)
 RED = (248, 113, 113)
 
+# Accent themes (colour only; layout and text are identical). The user picks one in
+# data/users.json ("theme") or cycles them with the T key. Neutral is the default.
+THEMES = {
+    "neutral": ((45, 212, 191), (15, 95, 90)),     # teal
+    "male":    ((96, 165, 250), (30, 58, 110)),    # steel blue
+    "female":  ((244, 114, 182), (110, 30, 70)),   # rose
+}
+THEME_ORDER = ["neutral", "male", "female"]
+
+
+def apply_theme(name):
+    """Swap the accent colours used by every draw function (they read TEAL / TEAL_D at call time)."""
+    global TEAL, TEAL_D
+    TEAL, TEAL_D = THEMES.get(name, THEMES["neutral"])
+
 STEPS = [("Setup", ("S01", "S02")), ("Equipment", ("S03",)), ("Exercise", ("S04", "S05")),
          ("Train", ("S06", "S07", "S08", "S09", "S10", "S11")), ("Review", ("S12",))]
 
@@ -43,8 +58,8 @@ HINTS = {
     "S01": [("palm", "Hold 2 s", "Start")],
     "S02": [("palm", "Hold 2 s", "Continue")],
     "S03": [("thumbs_up", "Hold 2 s", "Use dumbbells"), ("palm", "Hold 2 s", "Bodyweight")],
-    "S04": [("swipe", "Swipe", "Browse"), ("thumbs_up", "Hold 2 s", "Open"), ("palm", "Hold 2 s", "Back")],
-    "S05": [("swipe", "Swipe", "Sets"), ("thumbs_up", "Hold 2 s", "Confirm"), ("palm", "Hold 2 s", "Back")],
+    "S04": [("swipe", "Swipe", "Browse"), ("thumbs_up", "Hold 2 s", "Open"), ("palm", "Swipe down", "Back")],
+    "S05": [("swipe", "Swipe", "Sets"), ("thumbs_up", "Hold 2 s", "Confirm"), ("palm", "Swipe down", "Back")],
     "S06": [("palm", "Hold 2 s", "Pause")],
     "S07": [("palm", "Hold 2 s", "Pause")],
     "S08": [("palm", "Hold 2 s", "Pause")],
@@ -418,8 +433,8 @@ class Renderer:
         rrect(s, PANEL, (920, 380, 460, 300), 22)
         text(s, f(18, True), "Gesture vocabulary", (946, 400))
         y = 446
-        for kind, label in (("palm", "Open palm 2 s - start / back / pause"),
-                            ("thumbs_up", "Thumbs-up 2 s - confirm"),
+        for kind, label in (("palm", "Open palm 2 s - start / pause"),
+                            ("thumbs_up", "Thumbs-up or fist 2 s - Enter"),
                             ("swipe", "Swipe left or right - browse"),
                             ("crossed", "Crossed arms 2 s - finish")):
             icon(s, kind, (966, y + 12), 18, TEAL)
@@ -719,31 +734,57 @@ class Speaker:
 
 class GuiClient:
     def __init__(self, host, port, fullscreen=False):
-        from protocol import connect
         pygame.init()
         flags = pygame.FULLSCREEN if fullscreen else pygame.RESIZABLE
         self.window = pygame.display.set_mode((WINDOW_W, WINDOW_H), flags)
         pygame.display.set_caption("FormFit - touchless workout coach")
-        self.renderer = Renderer()
-        self.conn = connect("gui", host, port)
+        self.host, self.port = host, port
+        self.theme_key = None          # None = use the identified user's theme
+        self.conn = None
+        self.status = "Starting..."
         self.state = None
         self.jpg = None
         self.frame = None
         self.lock = threading.Lock()
-        self.speaker = Speaker()
         self.last_spoken = None
+        self._splash("Loading fonts...")
+        self.renderer = Renderer()
+        self.speaker = Speaker()
+        print("[gui] window ready", flush=True)
+        # connect in the background so the window never freezes ("Not Responding")
         threading.Thread(target=self.listen, daemon=True).start()
 
+    def _splash(self, msg):
+        pygame.event.pump()
+        self.window.fill(BG)
+        font = pygame.font.Font(None, 40)
+        self.window.blit(font.render(msg, True, MUTED), (40, 40))
+        pygame.display.flip()
+
     def listen(self):
-        for msg in self.conn.messages():
+        from protocol import connect
+        while True:
+            self.status = f"Connecting to the hub on {self.host}:{self.port} ..."
+            try:
+                self.conn = connect("gui", self.host, self.port, retries=1, verbose=True)
+            except ConnectionError:
+                time.sleep(1.0)
+                continue
+            self.status = "Connected - waiting for the first state from the hub..."
+            for msg in self.conn.messages():
+                with self.lock:
+                    if msg.get("type") == "state":
+                        self.state = msg
+                    elif msg.get("type") == "frame":
+                        self.jpg = msg["jpg"]
+            self.status = "Lost the hub connection - reconnecting..."
             with self.lock:
-                if msg.get("type") == "state":
-                    self.state = msg
-                elif msg.get("type") == "frame":
-                    self.jpg = msg["jpg"]
+                self.state = None
+            time.sleep(1.0)
 
     def key(self, action):
-        self.conn.send({"type": "key", "action": action})
+        if self.conn:
+            self.conn.send({"type": "key", "action": action})
 
     def run(self, capture=None):
         """capture=N: run N seconds, save screenshots/live_<screen>.png and exit."""
@@ -761,6 +802,9 @@ class GuiClient:
                         self.key(keys[ev.key])
                     elif ev.key == pygame.K_c:
                         self.renderer.show_context = not self.renderer.show_context
+                    elif ev.key == pygame.K_t:           # cycle accent theme (demo / testing)
+                        self.theme_key = THEME_ORDER[(THEME_ORDER.index(self.theme_key or "neutral") + 1) % 3]
+                        print(f"[gui] theme = {self.theme_key}", flush=True)
                     elif ev.key == pygame.K_F11:
                         pygame.display.toggle_fullscreen()
                     elif ev.key == pygame.K_s and self.state:
@@ -778,6 +822,7 @@ class GuiClient:
                 if st.get("closed"):
                     pygame.quit()
                     return
+                apply_theme(self.theme_key or st["content"]["user"].get("theme") or "neutral")
                 self.renderer.draw(st, self.frame)
                 cue = st["content"].get("cue_text") if st["screen"] == "S08" else None
                 if cue and cue != self.last_spoken and st["content"]["user"].get("voice"):
@@ -787,7 +832,9 @@ class GuiClient:
                 self.window.blit(out, (0, 0))
             else:
                 self.window.fill(BG)
-                text(self.window, self.renderer.f(24), "Waiting for the hub...", (40, 40), MUTED)
+                text(self.window, self.renderer.f(24), self.status, (40, 40), MUTED)
+                text(self.window, self.renderer.f(18), "Start everything with:  python run_all.py   (or run_demo.bat)",
+                     (40, 84), MUTED)
             pygame.display.flip()
             clock.tick(30)
             if stop_at and time.time() >= stop_at:

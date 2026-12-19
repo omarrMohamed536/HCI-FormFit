@@ -26,7 +26,10 @@ def finger_folded(h, mcp, pip, tip):
 
 
 def classify_hand(h):
-    """Return 'palm', 'thumbs_up' or None for one hand."""
+    """Return 'palm', 'thumbs_up', 'fist' or None for one hand.
+
+    fist = all four fingers folded with the thumb tucked in (Enter, held 2 s).
+    """
     if not h:
         return None
     ext = [finger_extended(h, *f) for f in FINGERS]
@@ -38,6 +41,8 @@ def classify_hand(h):
     thumb_top = h[TH_TIP][1] < min(p[1] for i, p in enumerate(h) if i not in (TH_TIP, TH_IP)) - 0.1 * hand_size
     if sum(fold) >= 3 and thumb_out and thumb_top:
         return "thumbs_up"
+    if all(fold) and not thumb_out:
+        return "fist"
     return None
 
 
@@ -86,4 +91,28 @@ class SwipeDetector:
             self.hist.clear()
             self.block_until = now + self.cooldown
             return "right" if dx > 0 else "left"
+        return None
+
+
+class SwipeDownDetector(SwipeDetector):
+    """Open palm moved quickly DOWN (Back). Vertical, so it never clashes with left/right swipes.
+
+    Image y grows downwards, so a downward move means y increases.
+    """
+
+    def update(self, wrist_xy, is_open, now):
+        if wrist_xy is None or not is_open:
+            self.hist.clear()
+            return None
+        self.hist.append((now, wrist_xy[0], wrist_xy[1]))
+        while self.hist and now - self.hist[0][0] > self.window:
+            self.hist.popleft()
+        if now < self.block_until or len(self.hist) < 3:
+            return None
+        dy = self.hist[-1][2] - self.hist[0][2]
+        dx = abs(self.hist[-1][1] - self.hist[0][1])
+        if dy >= self.dist and dx < 0.6 * dy:
+            self.hist.clear()
+            self.block_until = now + self.cooldown
+            return "down"
         return None

@@ -27,7 +27,7 @@ from context_engine import ContextEngine  # noqa: E402
 from session import Session  # noqa: E402
 from dollar_classifier import MovementClassifier  # noqa: E402
 from exercise_rules import RepCounter  # noqa: E402
-from gestures import classify_hand, crossed_arms, SwipeDetector  # noqa: E402
+from gestures import classify_hand, crossed_arms, SwipeDetector, SwipeDownDetector  # noqa: E402
 from tools.synthetic import TEMPLATE_SET, rep_frames, body, landmarks  # noqa: E402
 
 
@@ -219,6 +219,86 @@ def test_sockets_end_to_end():
         context_engine.REPS_BY_LEVEL.update(saved[0])
         context_engine.REST_BY_GOAL.update(saved[1])
         shutil.rmtree(data.parent, ignore_errors=True)
+
+
+def test_bluetooth_check():
+    """`--check` flags phones that use changing (random private) addresses."""
+    from bluetooth_service import address_kind, check_report
+    assert address_kind("5A:11:22:33:44:55").startswith("changing")      # top bits 01
+    assert address_kind("C0:11:22:33:44:55").startswith("fixed")         # static random
+    assert address_kind("A8:1A:F1:2C:33:CB").startswith("fixed")         # top bits 10
+    data = tmp_data()
+    eng = ContextEngine(data)
+    lines = check_report([{"addr": "AA:BB:CC:DD:EE:01", "name": "phone", "rssi": -40}], eng)
+    assert "registered=U001" in lines[0] and not any("WARNING" in x for x in lines)
+    lines = check_report([{"addr": "5A:11:22:33:44:55", "name": "x", "rssi": None}],
+                         ContextEngine(data))
+    assert not any("WARNING" in x for x in lines)                        # not registered: no warning
+    eng.users["U001"]["bt_addresses"] = ["5A:11:22:33:44:55"]
+    lines = check_report([{"addr": "5A:11:22:33:44:55", "name": "x", "rssi": None}], eng)
+    assert any("WARNING" in x and "U001" in x for x in lines)
+    assert check_report([], eng)[0].startswith("No Bluetooth devices")
+    shutil.rmtree(data.parent)
+
+
+def test_themes():
+    """Male / female / neutral accents: profile field flows to the GUI and swaps colours."""
+    import gui_client
+    data = tmp_data()
+    e = ContextEngine(data)
+    assert e.build({"user_id": None, "equipment": []})["user"]["theme"] == "neutral"
+    e.users["U001"]["theme"] = "female"
+    assert e.build({"user_id": "U001", "equipment": ["dumbbell"]})["user"]["theme"] == "female"
+    saved = (gui_client.TEAL, gui_client.TEAL_D)
+    gui_client.apply_theme("female")
+    assert (gui_client.TEAL, gui_client.TEAL_D) == gui_client.THEMES["female"]
+    gui_client.apply_theme("male")
+    assert gui_client.TEAL == gui_client.THEMES["male"][0]
+    gui_client.apply_theme("unknown-name")                         # falls back to neutral
+    assert gui_client.TEAL == gui_client.THEMES["neutral"][0]
+    gui_client.TEAL, gui_client.TEAL_D = saved
+    shutil.rmtree(data.parent)
+
+
+def test_new_gestures():
+    """Enter = closed fist held 2 s; Back = open palm swiped down (S04/S05 only)."""
+    # fist: fingers folded, thumb tucked against the index finger
+    fist = _hand("fist")
+    fist[2], fist[3], fist[4] = [0.46, 0.55], [0.47, 0.53], [0.48, 0.52]
+    assert classify_hand(fist) == "fist"
+    assert classify_hand(_hand("thumbs")) == "thumbs_up"          # thumbs-up still works
+    assert classify_hand(_hand("palm")) == "palm"                  # palm still works
+
+    # swipe down: wrist moves down the image quickly, no sideways movement
+    sd = SwipeDownDetector()
+    got = [sd.update((0.5, 0.3 + 0.05 * i), True, 10 + 0.05 * i) for i in range(8)]
+    assert "down" in got
+    assert "right" not in got and "left" not in got
+    assert "down" not in [SwipeDownDetector().update((0.3 + 0.05 * i, 0.4), True, 10 + 0.05 * i)
+                          for i in range(8)]                        # horizontal swipe is not Back
+    assert "down" not in [SwipeDownDetector().update((0.5, 0.7 - 0.05 * i), True, 10 + 0.05 * i)
+                          for i in range(8)]                        # upward move is not Back
+
+    data = tmp_data()
+    t = [0.0]
+    s = Session(ContextEngine(data), clock=lambda: t[0])
+    s.on_bluetooth("U001")
+    s.screen, s.exercise, s.sets = "S04", "goblet_squat", 2
+    assert s.on_command("swipe_down", 1.0)                          # Back from S04 -> S03
+    assert s.screen == "S03"
+    s.screen = "S01"
+    assert not s.on_command("swipe_down", 2.0)                      # no Back on the welcome screen
+    assert s.screen == "S01"
+
+    # fist held 2 s on S05 = Enter -> S06 (position check)
+    s.screen, s.exercise, s.sets = "S05", "goblet_squat", 2
+    s.on_pose({"body_visible": True, "gesture": "fist"}, now=3.0)
+    s.tick(3.0)
+    assert s.screen == "S05"                                        # not yet: needs 2 s
+    s.on_pose({"body_visible": True, "gesture": "fist"}, now=3.5)
+    s.tick(5.1)
+    assert s.screen == "S06"
+    shutil.rmtree(data.parent)
 
 
 if __name__ == "__main__":
